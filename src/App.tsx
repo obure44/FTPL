@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { fetchFplData, mapFplPlayers, type FplPayload } from './fpl';
 import {
   Home,
   Users,
@@ -303,7 +304,7 @@ const PLAYERS: Player[] = [
   { id: 42, name: 'Dominic Solanke', webName: 'Solanke', club: 'TOT', position: 'FWD', price: 7.5, totalPoints: 68, gwPoints: 6, form: [2, 7, 5, 6, 6], formAvg: 5.2, goals: 6, assists: 3, cleanSheets: 0, bonus: 7, ictIndex: 91.5, xG: 6.1, xA: 2.3, ownership: 13.8, minutes: 1120, saves: 0, status: 'fit', gwEvents: '90m, 1G', nextFixtures: [{ opponent: 'COV', isHome: false, fdr: 2, gw: 16 }, { opponent: 'LIV', isHome: true, fdr: 5, gw: 17 }, { opponent: 'NFO', isHome: false, fdr: 3, gw: 18 }] },
 ];
 
-const FIXTURES_DATA: FixtureMatch[] = [
+let FIXTURES_DATA: FixtureMatch[] = [
   // GW 14 (Completed)
   { id: 'gw14-1', gw: 14, homeClub: 'ARS', awayClub: 'MUN', homeScore: 2, awayScore: 0, kickoff: 'GW14 FT', status: 'completed', homeFdr: 3, awayFdr: 5, events: ['Timber 54\'', 'Saliba 73\'', 'Bonus: Saliba (3), Saka (2)'] },
   { id: 'gw14-2', gw: 14, homeClub: 'NEW', awayClub: 'LIV', homeScore: 3, awayScore: 3, kickoff: 'GW14 FT', status: 'completed', homeFdr: 4, awayFdr: 4, events: ['Isak 35\'', 'Wirtz 68\', Isak 83\'', 'Bonus: Isak (3), Wirtz (2)'] },
@@ -670,6 +671,62 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [inspectedPlayerId, setInspectedPlayerId] = useState<number | null>(null);
+  const [livePlayers, setLivePlayers] = useState<Player[]>(() => {
+    try {
+      const saved = localStorage.getItem('ftpl_fpl_players_v1');
+      return saved ? JSON.parse(saved) as Player[] : PLAYERS;
+    } catch { return PLAYERS; }
+  });
+  const [fplStatus, setFplStatus] = useState<'loading' | 'live' | 'stale' | 'error'>('loading');
+  const [fplUpdatedAt, setFplUpdatedAt] = useState<string | null>(null);
+  const [currentFplGameweek, setCurrentFplGameweek] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const payload: FplPayload = await fetchFplData();
+        if (!active) return;
+        const mapped = mapFplPlayers(payload);
+        if (mapped.length) {
+          setLivePlayers(mapped as Player[]);
+          try { localStorage.setItem('ftpl_fpl_players_v1', JSON.stringify(mapped)); } catch {}
+        }
+        setCurrentFplGameweek(payload.currentGameweek?.id ?? null);
+        setFplUpdatedAt(payload.fetchedAt);
+        setFplStatus(payload.stale ? 'stale' : 'live');
+        payload.teams?.forEach((team) => {
+          const key = team.short_name;
+          if (!CLUBS[key]) CLUBS[key] = { code: key, name: team.name, shortName: key, primary: '#37003C', secondary: '#FFFFFF', pattern: 'solid', gkColor: '#00FF87' };
+          else CLUBS[key] = { ...CLUBS[key], name: team.name, shortName: key };
+        });
+        if (payload.fixtures?.length) {
+          const teamById = new Map(payload.teams.map((team) => [team.id, team.short_name]));
+          FIXTURES_DATA = payload.fixtures.map((fixture) => ({
+            id: String(fixture.id), gw: fixture.event || 0,
+            homeClub: teamById.get(fixture.team_h) || String(fixture.team_h),
+            awayClub: teamById.get(fixture.team_a) || String(fixture.team_a),
+            homeScore: fixture.team_h_score ?? undefined, awayScore: fixture.team_a_score ?? undefined,
+            kickoff: fixture.kickoff_time ? new Date(fixture.kickoff_time).toLocaleString() : 'To be confirmed',
+            status: fixture.finished ? 'completed' : fixture.started ? 'live' : 'upcoming',
+            homeFdr: fixture.team_h_difficulty as 1 | 2 | 3 | 4 | 5,
+            awayFdr: fixture.team_a_difficulty as 1 | 2 | 3 | 4 | 5,
+          }));
+        }
+      } catch {
+        if (!active) return;
+        setFplStatus((previous) => previous === 'live' || previous === 'stale' ? 'stale' : 'error');
+        try {
+          const saved = localStorage.getItem('ftpl_fpl_players_v1');
+          if (saved) setLivePlayers(JSON.parse(saved) as Player[]);
+        } catch {}
+      }
+    };
+    refresh();
+    const interval = window.setInterval(refresh, 5 * 60 * 1000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+
 
   // Core Game State (Persisted to localStorage safely)
   const [starters, setStarters] = useState<number[]>(() => {
@@ -803,7 +860,7 @@ export default function App() {
   // Lookup Maps
   const playersMap = useMemo(() => {
     const m: Record<number, Player> = {};
-    PLAYERS.forEach((p) => {
+    livePlayers.forEach((p) => {
       m[p.id] = p;
     });
     return m;
@@ -2249,7 +2306,7 @@ export default function App() {
     const outGroup = outPlayer ? playerToGroupMap[outPlayer.id] : null;
     const availableAfterSale = outPlayer ? Number((budget + outPlayer.price).toFixed(1)) : budget;
 
-    const filteredMarket = PLAYERS.filter((p) => {
+    const filteredMarket = livePlayers.filter((p) => {
       if (transferSearch && !p.name.toLowerCase().includes(transferSearch.toLowerCase()) && !p.webName.toLowerCase().includes(transferSearch.toLowerCase())) {
         return false;
       }
@@ -2771,8 +2828,8 @@ export default function App() {
   // ============================================================================
 
   const renderStatistics = () => {
-    const topForm = [...PLAYERS].sort((a, b) => b.formAvg - a.formAvg).slice(0, 8);
-    const filteredStats = PLAYERS.filter((p) => {
+    const topForm = [...livePlayers].sort((a, b) => b.formAvg - a.formAvg).slice(0, 8);
+    const filteredStats = livePlayers.filter((p) => {
       if (statsPosFilter !== 'ALL' && p.position !== statsPosFilter) return false;
       if (statsClubFilter !== 'ALL' && p.club !== statsClubFilter) return false;
       return true;
@@ -3420,6 +3477,14 @@ export default function App() {
       </header>
 
       {/* Main Content */}
+      {fplStatus !== 'live' && (
+        <div className="max-w-[1380px] mx-auto px-4 pt-3"><div className={`rounded-lg px-3 py-2 text-xs font-semibold ${fplStatus === 'error' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>
+          {fplStatus === 'loading' ? 'Connecting to official FPL data…' : fplStatus === 'error' ? 'FPL data is unavailable. Showing the bundled sample data until a successful refresh.' : 'FPL API unavailable. Showing the last successfully retrieved data.'}
+        </div></div>
+      )}
+      {fplStatus === 'live' && <div className="max-w-[1380px] mx-auto px-4 pt-2 text-[10px] text-slate-500 text-right">
+        Official FPL data • {currentFplGameweek ? `GW${currentFplGameweek}` : 'Gameweek pending'} • Updated {fplUpdatedAt ? new Date(fplUpdatedAt).toLocaleTimeString() : 'just now'}
+      </div>}
       <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 py-6">
         {activeTab === 'home' && renderHome()}
         {activeTab === 'my-team' && renderMyTeam()}
