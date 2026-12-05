@@ -693,6 +693,7 @@ export default function App() {
           try { localStorage.setItem('ftpl_fpl_players_v1', JSON.stringify(mapped)); } catch {}
         }
         setCurrentFplGameweek(payload.currentGameweek?.id ?? null);
+        if (payload.currentGameweek?.id) setSelectedFixtureGw(payload.currentGameweek.id);
         setFplUpdatedAt(payload.fetchedAt);
         setFplStatus(payload.stale ? 'stale' : 'live');
         payload.teams?.forEach((team) => {
@@ -864,7 +865,7 @@ export default function App() {
       m[p.id] = p;
     });
     return m;
-  }, []);
+  }, [livePlayers]);
 
   const squadIds = useMemo(() => [...starters, ...bench], [starters, bench]);
 
