@@ -694,6 +694,18 @@ export default function App() {
         }
         setCurrentFplGameweek(payload.currentGameweek?.id ?? null);
         if (payload.currentGameweek?.id) setSelectedFixtureGw(payload.currentGameweek.id);
+        const nextDeadline = payload.gameweeks.find((event: any) => event.is_next)?.deadline_time
+          || payload.currentGameweek?.deadline_time;
+        if (nextDeadline) {
+          const remaining = Math.max(0, new Date(nextDeadline).getTime() - Date.now());
+          const totalSeconds = Math.floor(remaining / 1000);
+          setCountdown({
+            days: Math.floor(totalSeconds / 86400),
+            hours: Math.floor((totalSeconds % 86400) / 3600),
+            mins: Math.floor((totalSeconds % 3600) / 60),
+            secs: totalSeconds % 60,
+          });
+        }
         setFplUpdatedAt(payload.fetchedAt);
         setFplStatus(payload.stale ? 'stale' : 'live');
         payload.teams?.forEach((team) => {
@@ -1635,7 +1647,7 @@ export default function App() {
         {/* Upcoming Fixtures Preview */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-black text-[#240028]">Upcoming GW16 Fixtures</h2>
+            <h2 className="text-lg font-black text-[#240028]">Upcoming GW{currentFplGameweek || 16} Fixtures</h2>
             <button
               type="button"
               onClick={() => setActiveTab('fixtures')}
@@ -1645,7 +1657,7 @@ export default function App() {
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {FIXTURES_DATA.filter((f) => f.gw === 16)
+            {FIXTURES_DATA.filter((f) => f.gw === (currentFplGameweek || 16))
               .slice(0, 6)
               .map((fix) => (
                 <div key={fix.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between">
@@ -2742,7 +2754,7 @@ export default function App() {
             <p className="text-xs text-purple-200 mt-0.5">Match scores, live updates, and Fixture Difficulty Ratings (FDR 1–5)</p>
           </div>
           <div className="flex items-center gap-2 bg-[#1A001D] p-1.5 rounded-xl border border-purple-400/20">
-            {[14, 15, 16].map((gw) => (
+            {Array.from({ length: 3 }, (_, index) => Math.max(1, (currentFplGameweek || 15) - 1 + index)).map((gw) => (
               <button
                 type="button"
                 key={gw}
