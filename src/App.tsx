@@ -709,7 +709,7 @@ export default function App() {
             awayClub: teamById.get(fixture.team_a) || String(fixture.team_a),
             homeScore: fixture.team_h_score ?? undefined, awayScore: fixture.team_a_score ?? undefined,
             kickoff: fixture.kickoff_time ? new Date(fixture.kickoff_time).toLocaleString() : 'To be confirmed',
-            status: fixture.finished ? 'completed' : fixture.started ? 'live' : 'upcoming',
+            status: (fixture.finished ? 'completed' : fixture.started ? 'live' : 'upcoming') as FixtureMatch['status'],
             homeFdr: fixture.team_h_difficulty as 1 | 2 | 3 | 4 | 5,
             awayFdr: fixture.team_a_difficulty as 1 | 2 | 3 | 4 | 5,
           }));
