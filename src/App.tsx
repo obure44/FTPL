@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchFplData, mapFplPlayers, buildPremierLeagueStandings, type FplPayload, type FplStanding } from './fpl';
+import { getIndividualCaptainBonus, resolveEffectiveCaptainId } from './captaincy';
 import {
   Home,
   Users,
@@ -104,6 +105,7 @@ interface Player {
   price: number; // in £m
   totalPoints: number;
   gwPoints: number;
+  gwMinutes?: number;
   form: number[];
   formAvg: number;
   goals: number;
@@ -412,6 +414,7 @@ interface ComputedGroupScore {
   isCaptain: boolean;
   isViceCaptain: boolean;
   captainBonusApplied: number;
+  individualCaptainBonusApplied: number;
   vcActivated: boolean;
   finalPoints: number;
   hasDuplicateClub: boolean;
@@ -422,6 +425,7 @@ function computeAllGroupScores(
   playersMap: Record<number, Player>,
   captainGroupId: string,
   viceCaptainGroupId: string,
+  effectiveIndividualCaptainId: number | null,
   simulateCaptainDnp: boolean
 ): ComputedGroupScore[] {
   const capGroup = groups.find((g) => g.id === captainGroupId);
@@ -437,10 +441,21 @@ function computeAllGroupScores(
     const isCaptain = group.id === captainGroupId;
     const isViceCaptain = group.id === viceCaptainGroupId;
 
-    const rawPoints =
+    const baseRawPoints =
       isCaptain && simulateCaptainDnp
         ? 0
         : members.reduce((sum, p) => sum + p.gwPoints, 0);
+    // Apply FPL captaincy once to the player's group before FTPL grading.
+    // The separate FTPL group-captain bonus remains post-grading below.
+    const captainMember = effectiveIndividualCaptainId === null
+      ? undefined
+      : members.find((player) => player.id === effectiveIndividualCaptainId);
+    const individualCaptainBonusApplied = isCaptain && simulateCaptainDnp
+      ? 0
+      : captainMember
+        ? getIndividualCaptainBonus(captainMember.id, effectiveIndividualCaptainId, captainMember.gwPoints)
+        : 0;
+    const rawPoints = baseRawPoints + individualCaptainBonusApplied;
     const avgPoints = members.length > 0 ? rawPoints / members.length : 0;
     const gradeInfo = getGroupGrade(avgPoints);
     const gradedPoints = Math.round(rawPoints * gradeInfo.multiplier);
@@ -472,6 +487,7 @@ function computeAllGroupScores(
       isCaptain,
       isViceCaptain,
       captainBonusApplied,
+      individualCaptainBonusApplied,
       vcActivated,
       finalPoints: gradedPoints + captainBonusApplied,
       hasDuplicateClub,
@@ -662,6 +678,8 @@ export default function App() {
   const [fplStatus, setFplStatus] = useState<'loading' | 'live' | 'stale' | 'error'>('loading');
   const [fplUpdatedAt, setFplUpdatedAt] = useState<string | null>(null);
   const [currentFplGameweek, setCurrentFplGameweek] = useState<number | null>(null);
+  const [currentFplGameweekFinished, setCurrentFplGameweekFinished] = useState(false);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -675,6 +693,7 @@ export default function App() {
           try { localStorage.setItem('ftpl_fpl_players_v2', JSON.stringify(mapped)); } catch {}
         }
         setCurrentFplGameweek(payload.currentGameweek?.id ?? null);
+        setCurrentFplGameweekFinished(payload.currentGameweek?.finished ?? false);
         setLiveStandings(buildPremierLeagueStandings(payload));
         if (payload.currentGameweek?.id) {
           setSelectedFixtureGw((previous) => previous || payload.currentGameweek!.id);
@@ -923,9 +942,16 @@ export default function App() {
     [squadIds, assignedPlayerIds]
   );
 
+  const effectiveIndividualCaptainId = useMemo(
+    () => resolveEffectiveCaptainId(playersMap, captainPlayerId, viceCaptainPlayerId, currentFplGameweekFinished),
+    [playersMap, captainPlayerId, viceCaptainPlayerId, currentFplGameweekFinished]
+  );
+
   const computedGroupScores = useMemo(
-    () => computeAllGroupScores(groups, playersMap, captainGroupId, viceCaptainGroupId, simulateCaptainDnp),
-    [groups, playersMap, captainGroupId, viceCaptainGroupId, simulateCaptainDnp]
+    () => computeAllGroupScores(
+      groups, playersMap, captainGroupId, viceCaptainGroupId, effectiveIndividualCaptainId, simulateCaptainDnp
+    ),
+    [groups, playersMap, captainGroupId, viceCaptainGroupId, effectiveIndividualCaptainId, simulateCaptainDnp]
   );
 
   const totalGroupGwPoints = useMemo(
@@ -1517,7 +1543,7 @@ export default function App() {
             {computedGroupScores.map((gs) => (
               <div
                 key={gs.group.id}
-                onClick={() => setActiveTab('groups')}
+                onClick={() => openGroup(gs.group.id)}
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-[#37003C]/40 hover:bg-purple-50/30 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3">
@@ -1711,6 +1737,11 @@ export default function App() {
   // ============================================================================
   // SECTION 2: MY TEAM (REALISTIC PITCH, SUBSTITUTIONS, FORMATIONS, C/VC)
   // ============================================================================
+
+  const openGroup = (groupId: string) => {
+    setSelectedGroupId(groupId);
+    setActiveTab('groups');
+  };
 
   const renderMyTeam = () => {
     const gks = starters.map((id) => playersMap[id]).filter((p) => p?.position === 'GKP');
@@ -2005,7 +2036,7 @@ export default function App() {
               </div>
               <div className="space-y-2.5">
                 {computedGroupScores.map((gs) => (
-                  <div key={gs.group.id} className="p-2.5 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between">
+                  <div key={gs.group.id} onClick={() => openGroup(gs.group.id)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') openGroup(gs.group.id); }} className="p-2.5 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between cursor-pointer hover:border-[#37003C]/40 hover:bg-purple-50/50">
                     <div className="flex items-center gap-2.5">
                       <span
                         className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-[#1A001D]"
@@ -2033,6 +2064,7 @@ export default function App() {
   // ============================================================================
 
   const renderGroups = () => {
+    const selectedGroupScore = computedGroupScores.find((score) => score.group.id === selectedGroupId) ?? null;
     const squadValidClubs = Object.entries(clubCountsInSquad).every(([, count]) => count <= 3);
 
     return (
@@ -2187,12 +2219,55 @@ export default function App() {
           </div>
         )}
 
+        {selectedGroupScore && (
+          <div className="bg-white rounded-2xl border border-[#37003C]/20 shadow-sm p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-[#1A001D]" style={{ backgroundColor: selectedGroupScore.group.color }}>
+                  #{selectedGroupScore.group.number}
+                </span>
+                <div>
+                  <h2 className="font-black text-[#240028]">Group #{selectedGroupScore.group.number} details</h2>
+                  <p className="text-xs text-slate-500">{selectedGroupScore.group.colorName} · {selectedGroupScore.members.length} players · Grade {selectedGroupScore.grade}</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setSelectedGroupId(null)} className="text-xs font-bold text-slate-500 hover:text-[#240028]">Close</button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {selectedGroupScore.members.map((player) => (
+                <div key={player.id} className="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[#240028] truncate">{player.webName}</p>
+                    <p className="text-[11px] text-slate-500">{player.position} · {player.club}</p>
+                    {(captainPlayerId === player.id || viceCaptainPlayerId === player.id) && (
+                      <p className="text-[10px] font-bold text-[#37003C] mt-1">{captainPlayerId === player.id ? 'Individual Captain' : 'Vice-Captain'}</p>
+                    )}
+                  </div>
+                  <span className="text-sm font-black text-[#240028] shrink-0">{player.gwPoints} pts</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+              <span>Individual captain bonus: <strong>{selectedGroupScore.individualCaptainBonusApplied}</strong></span>
+              <span>Raw points: <strong>{selectedGroupScore.rawPoints}</strong></span>
+              <span>Graded points: <strong>{selectedGroupScore.gradedPoints}</strong></span>
+              <span>Group-captain bonus: <strong>{selectedGroupScore.captainBonusApplied}</strong></span>
+              <span>Final points: <strong>{selectedGroupScore.finalPoints}</strong></span>
+            </div>
+          </div>
+        )}
+
         {/* Group Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {computedGroupScores.map((gs) => (
             <div
               key={gs.group.id}
-              className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between"
+              role="button"
+              tabIndex={0}
+              aria-pressed={selectedGroupId === gs.group.id}
+              onClick={() => setSelectedGroupId(gs.group.id)}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedGroupId(gs.group.id); }}
+              className={"bg-white rounded-2xl shadow-sm border overflow-hidden flex flex-col justify-between cursor-pointer transition-all " + (selectedGroupId === gs.group.id ? 'border-[#37003C] ring-2 ring-[#37003C]/15' : 'border-slate-200 hover:border-[#37003C]/40')}
             >
               <div>
                 {/* Group Colored Header */}
@@ -2217,7 +2292,7 @@ export default function App() {
 
                   <button
                     type="button"
-                    onClick={() => handleDisbandGroup(gs.group.id)}
+                    onClick={(event) => { event.stopPropagation(); handleDisbandGroup(gs.group.id); }}
                     className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-red-500/80 text-purple-100 hover:text-white transition-colors"
                   >
                     Disband
