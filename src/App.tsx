@@ -3172,12 +3172,12 @@ export default function App() {
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg">
         <h1 className="text-2xl font-black">History, Medals & Hall of Fame</h1>
-        <p className="text-xs text-purple-200 mt-1">Career trajectory, seasonal records, and legendary FTPL champions</p>
+        <p className="text-xs text-purple-200 mt-1">Career trajectory and FTPL records • Historical figures shown here are demo records</p>
       </div>
 
       {/* Season Progression Chart */}
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <h2 className="text-base font-black text-[#240028] mb-3">2026/27 Season Points Progression</h2>
+        <h2 className="text-base font-black text-[#240028] mb-3">FTPL Demo Season Points Progression</h2>
         <div className="relative h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={GW_HISTORY_CHART} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
@@ -3443,7 +3443,7 @@ export default function App() {
       {/* Top Club Strip (Subtle Official FPL Aesthetic) */}
       <div className="bg-[#1A001D] text-purple-200/80 text-[10px] py-1.5 px-4 hidden md:flex items-center justify-between border-b border-white/10">
         <span className="font-bold tracking-wider uppercase">
-          FTPL Official Gaming Platform • Synced 2026/27 PL Stats (Dec 6, 2026)
+          FTPL Official Gaming Platform • Live FPL player and fixture feed • Updated {fplUpdatedAt ? new Date(fplUpdatedAt).toLocaleString() : 'when connected'}
         </span>
         <div className="flex items-center gap-2">
           {Object.keys(CLUBS).slice(0, 12).map((code) => (
