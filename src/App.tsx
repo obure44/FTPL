@@ -3171,10 +3171,11 @@ export default function App() {
   // ============================================================================
 
   const renderPoints = () => (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-5 ftpl-points-page">
+      <div className="bg-white text-[#240028] rounded-xl p-5 border border-slate-200 border-l-4 border-l-[#37003C] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black">Gameweek {pointsGwSelector} Points Breakdown</h1>
+          <h1 className="text-2xl font-black">Points</h1>
+          <p className="text-xs text-slate-500 mt-1">Gameweek {pointsGwSelector} score breakdown • Individual returns and FTPL group grading</p>
           <p className="text-xs text-slate-500 mt-1">Individual match events + Group Grade & Captaincy multipliers</p>
         </div>
         <div className="flex items-center gap-2">
