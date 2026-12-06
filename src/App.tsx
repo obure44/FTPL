@@ -1942,7 +1942,7 @@ export default function App() {
                       const grp = playerToGroupMap[id];
                       const isBench = bench.includes(id);
                       return (
-                        <tr key={id} className={isBench ? 'bg-slate-50/80' : 'hover:bg-purple-50/40'}>
+                        <tr key={id} className={isBench ? 'bg-slate-50/80' : 'hover:bg-slate-50'}>
                           <td className="py-2.5 px-4">
                             <span
                               className={`text-[10px] font-black px-2 py-0.5 rounded ${
@@ -2457,24 +2457,24 @@ export default function App() {
     return (
       <div className="ftpl-transfers-page space-y-5">
         {/* Header Bar */}
-        <div className="ftpl-page-heading bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="ftpl-page-heading bg-white text-slate-900 rounded-xl p-5 shadow-sm border border-slate-200 border-l-4 border-l-[#37003C] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black">Transfer Market</h1>
+            <h1 className="text-2xl font-black text-[#240028]">Transfers</h1>
             <p className="text-xs text-slate-500 mt-0.5">
               Select a player in your Groups on the left, then pick a valid replacement on the right. Group structure & club rules are preserved automatically.
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="bg-white/10 rounded-xl px-4 py-2 text-center">
-              <div className="text-[10px] uppercase font-bold text-purple-200">Free Transfers</div>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-center">
+              <div className="text-[10px] uppercase font-bold text-slate-500">Free Transfers</div>
               <div className="text-lg font-black text-[#04F5FF]">{freeTransfers}</div>
             </div>
-            <div className="bg-white/10 rounded-xl px-4 py-2 text-center">
-              <div className="text-[10px] uppercase font-bold text-purple-200">In The Bank</div>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-center">
+              <div className="text-[10px] uppercase font-bold text-slate-500">In The Bank</div>
               <div className="text-lg font-black text-[#00FF87]">£{budget.toFixed(1)}m</div>
             </div>
-            <div className="bg-[#1A001D] border border-[#00FF87]/40 rounded-xl px-4 py-2 text-center">
-              <div className="text-[10px] uppercase font-bold text-purple-200">Max Spend</div>
+            <div className="bg-[#37003C] rounded-lg px-4 py-2 text-center">
+              <div className="text-[10px] uppercase font-bold text-slate-500">Max Spend</div>
               <div className="text-lg font-black text-amber-300">£{availableAfterSale.toFixed(1)}m</div>
             </div>
           </div>
@@ -2483,12 +2483,12 @@ export default function App() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           {/* Left: Current Squad by Groups (Select Outgoing Player) */}
           <div className="xl:col-span-5 space-y-4">
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-              <h2 className="text-base font-black text-[#240028] mb-3">1. Select Player to Replace (By Group)</h2>
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+              <h2 className="text-base font-black text-[#240028] mb-3">Your Squad · Select a player to sell</h2>
               <div className="space-y-3">
                 {groups.map((grp) => (
-                  <div key={grp.id} className="rounded-xl border border-slate-200 overflow-hidden">
-                    <div className="px-3 py-1.5 bg-slate-100 flex items-center justify-between">
+                  <div key={grp.id} className="rounded-lg border border-slate-200 overflow-hidden">
+                    <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span
                           className="w-5 h-5 rounded text-[10px] font-black flex items-center justify-center text-[#1A001D]"
@@ -2544,7 +2544,7 @@ export default function App() {
             </div>
 
             {/* Transfer History */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
               <h3 className="text-sm font-black text-[#240028] mb-2.5">Transfer History</h3>
               <div className="space-y-2">
                 {transferHistory.map((tr) => {
@@ -2569,7 +2569,7 @@ export default function App() {
           </div>
 
           {/* Right: Player Market */}
-          <div className="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+          <div className="xl:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <h2 className="text-base font-black text-[#240028]">
                 2. Transfer Market {outPlayer ? `(Replacing ${outPlayer.webName} in G#${outGroup?.number})` : ''}
@@ -2596,7 +2596,7 @@ export default function App() {
               <select
                 value={transferClubFilter}
                 onChange={(e) => setTransferClubFilter(e.target.value)}
-                className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white text-[#240028]"
+                className="px-3 py-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white text-[#240028]"
               >
                 <option value="ALL">All Clubs</option>
                 {Object.values(CLUBS).map((c) => (
@@ -2606,7 +2606,7 @@ export default function App() {
               <select
                 value={transferSort}
                 onChange={(e) => setTransferSort(e.target.value as typeof transferSort)}
-                className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white text-[#240028]"
+                className="px-3 py-2.5 text-xs font-bold rounded-lg border border-slate-200 bg-white text-[#240028]"
               >
                 <option value="totalPoints">Sort: Total Pts</option>
                 <option value="formAvg">Sort: Form</option>
@@ -2623,7 +2623,7 @@ export default function App() {
                   type="button"
                   key={pos}
                   onClick={() => setTransferPosFilter(pos)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-colors ${
+                  className={`px-3 py-2 rounded-md text-xs font-black transition-colors ${
                     transferPosFilter === pos
                       ? 'bg-[#37003C] text-[#00FF87]'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2635,9 +2635,9 @@ export default function App() {
             </div>
 
             {/* Market List */}
-            <div className="overflow-x-auto max-h-[540px] overflow-y-auto border border-slate-200 rounded-xl">
+            <div className="overflow-x-auto max-h-[620px] overflow-y-auto border border-slate-200 rounded-lg">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-[#240028] text-white text-[10px] uppercase tracking-wider z-10">
+                <thead className="sticky top-0 bg-[#37003C] text-white text-[10px] uppercase tracking-wider z-10">
                   <tr>
                     <th className="py-2.5 px-3">Player</th>
                     <th className="py-2.5 px-2">Pos</th>
@@ -2661,7 +2661,7 @@ export default function App() {
                         : false;
 
                     return (
-                      <tr key={p.id} className="hover:bg-purple-50/40">
+                      <tr key={p.id} className="hover:bg-slate-50">
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-2">
                             <ClubKitSVG clubCode={p.club} isGK={p.position === 'GKP'} size={28} />
@@ -2696,7 +2696,7 @@ export default function App() {
                                   ? 'Over budget'
                                   : 'Sign player'
                               }
-                              className="px-3 py-1 rounded-lg text-[11px] font-black bg-[#00FF87] text-[#240028] hover:bg-[#00e67a] disabled:bg-slate-200 disabled:text-slate-400 transition-colors"
+                              className="px-3 py-1.5 rounded-md text-[11px] font-black bg-[#00FF87] text-[#240028] hover:bg-[#00e67a] disabled:bg-slate-200 disabled:text-slate-400 transition-colors"
                             >
                               {dupClubInGrp ? 'Club Dup' : tooExpensive ? 'Over £' : 'Sign'}
                             </button>
@@ -3086,7 +3086,7 @@ export default function App() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredStats.map((p) => (
-                  <tr key={p.id} className="hover:bg-purple-50/40">
+                  <tr key={p.id} className="hover:bg-slate-50">
                     <td className="py-2 px-3 font-bold text-[#240028]">
                       {p.webName} <span className="text-slate-400 font-medium">({p.club})</span>
                     </td>
