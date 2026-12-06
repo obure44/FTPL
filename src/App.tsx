@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchFplData, mapFplPlayers, buildPremierLeagueStandings, type FplPayload, type FplStanding } from './fpl';
-import { getIndividualCaptainBonus, resolveEffectiveCaptainId } from './captaincy';
+import { getIndividualCaptainBonus, resolveEffectiveCaptainId, loadCaptaincySelection, saveCaptaincySelection } from './captaincy';
 import {
   Home,
   Users,
@@ -769,8 +769,6 @@ export default function App() {
   });
 
   const [formation, setFormation] = useState<Formation>('3-4-3');
-  const [captainPlayerId, setCaptainPlayerId] = useState<number>(19); // Wirtz
-  const [viceCaptainPlayerId, setViceCaptainPlayerId] = useState<number>(21); // Saka
 
   // FTPL Groups State
   const [groups, setGroups] = useState<FTPLGroup[]>(() => {
@@ -843,6 +841,20 @@ export default function App() {
     };
   });
   const [draftProfile, setDraftProfile] = useState<UserProfile>(profile);
+
+  // Individual captaincy is stored separately per manager username. Profile is
+  // initialized synchronously above, so saved selections are restored before
+  // any effects or live-data refreshes can run.
+  const [captainPlayerId, setCaptainPlayerId] = useState<number>(() =>
+    loadCaptaincySelection(localStorage, profile.username, { captainPlayerId: 19, viceCaptainPlayerId: 21 }).captainPlayerId
+  );
+  const [viceCaptainPlayerId, setViceCaptainPlayerId] = useState<number>(() =>
+    loadCaptaincySelection(localStorage, profile.username, { captainPlayerId: 19, viceCaptainPlayerId: 21 }).viceCaptainPlayerId
+  );
+
+  useEffect(() => {
+    saveCaptaincySelection(localStorage, profile.username, { captainPlayerId, viceCaptainPlayerId });
+  }, [profile.username, captainPlayerId, viceCaptainPlayerId]);
 
   // Live Deadline Countdown State (official FPL deadline)
   const [countdown, setCountdown] = useState({ days: 2, hours: 18, mins: 42, secs: 15 });
