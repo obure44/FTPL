@@ -96,6 +96,7 @@ interface PlayerFixture {
 interface Player {
   id: number;
   fplId?: number;
+  isDemoFallback?: boolean;
   name: string;
   webName: string;
   club: string;
@@ -2345,6 +2346,7 @@ export default function App() {
     const availableAfterSale = outPlayer ? Number((budget + outPlayer.price).toFixed(1)) : budget;
 
     const filteredMarket = livePlayers.filter((p) => {
+      if (p.isDemoFallback) return false;
       if (transferSearch && !p.name.toLowerCase().includes(transferSearch.toLowerCase()) && !p.webName.toLowerCase().includes(transferSearch.toLowerCase())) {
         return false;
       }
@@ -2866,8 +2868,14 @@ export default function App() {
   // ============================================================================
 
   const renderStatistics = () => {
-    const topForm = [...livePlayers].sort((a, b) => b.formAvg - a.formAvg).slice(0, 8);
-    const filteredStats = livePlayers.filter((p) => {
+    const officialPlayers = livePlayers.filter((p) => !p.isDemoFallback);
+    const topForm = [...officialPlayers].sort((a, b) => b.formAvg - a.formAvg).slice(0, 8);
+    const goalLeader = [...officialPlayers].sort((a, b) => b.goals - a.goals)[0];
+    const maxAssists = officialPlayers.reduce((max, player) => Math.max(max, player.assists), 0);
+    const assistLeaders = officialPlayers.filter((player) => player.assists === maxAssists).slice(0, 3);
+    const goalkeeperLeader = [...officialPlayers].filter((player) => player.position === 'GKP').sort((a, b) => b.cleanSheets - a.cleanSheets)[0];
+    const tableLeader = liveStandings[0];
+    const filteredStats = officialPlayers.filter((p) => {
       if (statsPosFilter !== 'ALL' && p.position !== statsPosFilter) return false;
       if (statsClubFilter !== 'ALL' && p.club !== statsClubFilter) return false;
       return true;
@@ -2880,13 +2888,13 @@ export default function App() {
           <p className="text-xs text-purple-200 mt-1">ICT Index, Expected Goals (xG), Form trends, and season leaders</p>
         </div>
 
-        {/* Stat Leaders (Synced 2026/27 Real Stats - Dec 6, 2026) */}
+        {/* Stat leaders derived from the live official FPL player and fixture data */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: 'Golden Boot Leader', player: 'E. Haaland', val: '11 Goals', sub: 'MCI • 0 Penalties' },
-            { label: 'Playmaker Leaders', player: 'Rice / Wirtz / Evanilson', val: '5 Assists', sub: 'ARS • LIV • BOU' },
-            { label: 'Golden Glove Leader', player: 'B. Verbruggen', val: '8 Clean Sheets', sub: 'BHA • Raya (7)' },
-            { label: 'PL Table Leader', player: 'Arsenal F.C.', val: '30 Pts (13 GP)', sub: '9W 3D 1L • +10 GD' },
+            { label: 'Golden Boot Leader', player: goalLeader?.webName || 'Awaiting data', val: goalLeader ? `${goalLeader.goals} Goals` : '—', sub: goalLeader ? (CLUBS[goalLeader.club]?.shortName || goalLeader.club) : 'Official player stats' },
+            { label: 'Playmaker Leaders', player: assistLeaders.map((player) => player.webName).join(' / ') || 'Awaiting data', val: officialPlayers.length ? `${maxAssists} Assists` : '—', sub: assistLeaders.map((player) => CLUBS[player.club]?.shortName || player.club).join(' • ') },
+            { label: 'Golden Glove Leader', player: goalkeeperLeader?.webName || 'Awaiting data', val: goalkeeperLeader ? `${goalkeeperLeader.cleanSheets} Clean Sheets` : '—', sub: goalkeeperLeader ? (CLUBS[goalkeeperLeader.club]?.shortName || goalkeeperLeader.club) : 'Official goalkeeper stats' },
+            { label: 'PL Table Leader', player: tableLeader ? (CLUBS[tableLeader.club]?.name || tableLeader.club) : 'Awaiting data', val: tableLeader ? `${tableLeader.pts} Pts (${tableLeader.gp} GP)` : '—', sub: tableLeader ? `${tableLeader.w}W ${tableLeader.d}D ${tableLeader.l}L • ${tableLeader.gd > 0 ? '+' : ''}${tableLeader.gd} GD` : 'Completed fixture table' },
           ].map((card) => (
             <div key={card.label} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div className="text-[11px] font-bold uppercase text-slate-500">{card.label}</div>
@@ -3568,6 +3576,7 @@ export default function App() {
                         <p className="text-xs text-purple-200">
                           {CLUBS[p.club].name} • {p.position} • £{p.price.toFixed(1)}m
                         </p>
+                        {p.isDemoFallback && <p className="text-[10px] font-semibold text-amber-200">Demo placeholder — no matching current FPL record</p>}
                       </div>
                     </div>
                     <button
