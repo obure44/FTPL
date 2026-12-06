@@ -81,6 +81,7 @@ export interface FplDemoPlayer {
 
 export interface FplMappedPlayer extends FplDemoPlayer {
   fplId: number;
+  isDemoFallback?: boolean;
   price: number;
   totalPoints: number;
   gwPoints: number;
@@ -206,6 +207,7 @@ export function mapFplPlayers(
     const mappedPlayer = {
       id: stableId,
       fplId: player.id,
+      isDemoFallback: false,
       name: `${player.first_name} ${player.second_name}`.trim(),
       webName: player.web_name,
       club: team?.short_name || String(player.team),
@@ -248,5 +250,6 @@ export function mapFplPlayers(
   return [...mapped, ...unmatchedDemoPlayers.map((demo) => ({
     ...demo,
     fplId: 0,
+    isDemoFallback: true,
   } as FplMappedPlayer))];
 }
