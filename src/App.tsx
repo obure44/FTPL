@@ -1465,7 +1465,7 @@ export default function App() {
                   Gameweek {currentFplGameweek ?? '—'} {fplStatus === 'live' ? 'Live' : 'Data'}
                 </span>
                 <span className="text-xs font-semibold text-purple-200 flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-[#04F5FF]" /> 5 Active Groups Confirmed
+                  <Zap className="w-3.5 h-3.5 text-[#04F5FF]" /> {groups.length} Active Groups Confirmed
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{profile.teamName}</h1>
@@ -1505,16 +1505,16 @@ export default function App() {
         <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-white/10">
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
             <p className="text-[11px] font-semibold text-purple-200 uppercase">Total Points</p>
-            <p className="text-2xl font-black text-white mt-0.5 tabular-nums">1,468</p>
-            <p className="text-[11px] text-[#00FF87] font-semibold mt-0.5">Top 0.2% Global</p>
+            <p className="text-2xl font-black text-white mt-0.5 tabular-nums">{[...starters, ...bench].reduce((sum, id) => sum + (playersMap[id]?.totalPoints ?? 0), 0).toLocaleString()}</p>
+            <p className="text-[11px] text-purple-200 font-semibold mt-0.5">Current squad season points</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">Overall Rank</p>
+            <p className="text-[11px] font-semibold text-purple-200 uppercase">Active Groups</p>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <p className="text-2xl font-black text-white tabular-nums">14,820</p>
+              <p className="text-2xl font-black text-white tabular-nums">{groups.length}</p>
               <TrendingUp className="w-4 h-4 text-[#00FF87]" />
             </div>
-            <p className="text-[11px] text-[#00FF87] font-semibold mt-0.5">+6,630 this GW</p>
+            <p className="text-[11px] text-purple-200 font-semibold mt-0.5">Your confirmed groups</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
             <p className="text-[11px] font-semibold text-purple-200 uppercase">GW{currentFplGameweek ?? '—'} Points</p>
@@ -1522,14 +1522,14 @@ export default function App() {
             <p className="text-[11px] text-purple-200 mt-0.5">Raw: {rawSquadGwPoints} pts</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">Gameweek Rank</p>
-            <p className="text-2xl font-black text-[#04F5FF] mt-0.5 tabular-nums">31,410</p>
-            <p className="text-[11px] text-purple-200 mt-0.5">Avg: 74 pts</p>
+            <p className="text-[11px] font-semibold text-purple-200 uppercase">Starting XI</p>
+            <p className="text-2xl font-black text-[#04F5FF] mt-0.5 tabular-nums">{starters.length}</p>
+            <p className="text-[11px] text-purple-200 mt-0.5">Players selected to start</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
             <p className="text-[11px] font-semibold text-purple-200 uppercase">Team Value</p>
             <p className="text-2xl font-black text-white mt-0.5 tabular-nums">£{teamValue.toFixed(1)}m</p>
-            <p className="text-[11px] text-[#00FF87] font-semibold mt-0.5">+£4.2m profit</p>
+            <p className="text-[11px] text-purple-200 font-semibold mt-0.5">Current squad value</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
             <p className="text-[11px] font-semibold text-purple-200 uppercase">In The Bank</p>
