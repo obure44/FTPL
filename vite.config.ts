@@ -16,7 +16,10 @@ async function fetchFplSnapshot() {
   const bootstrap = await get('bootstrap-static/');
   const events = bootstrap.events || [];
   const currentGameweek = events.find((event: any) => event.is_current)
-    || events.find((event: any) => event.is_next) || events[0] || null;
+    || events.find((event: any) => event.is_next)
+    || events.filter((event: any) => !event.finished).sort((a: any, b: any) => a.id - b.id)[0]
+    || events[events.length - 1]
+    || null;
   const [fixtures, live] = await Promise.all([
     get('fixtures/'),
     currentGameweek ? get(`event/${currentGameweek.id}/live/`) : Promise.resolve({ elements: [] }),
