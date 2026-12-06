@@ -1450,7 +1450,7 @@ export default function App() {
   // ============================================================================
 
   const renderHome = () => (
-    <div className="space-y-6">
+    <div className="ftpl-dashboard space-y-6">
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#37003C] via-[#28002C] to-[#17001A] text-white p-6 md:p-8 shadow-xl border border-purple-500/20">
         <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#00FF87]/10 blur-3xl pointer-events-none" />
@@ -1773,7 +1773,7 @@ export default function App() {
     const formations: Formation[] = ['3-4-3', '3-5-2', '4-3-3', '4-4-2', '4-5-1', '5-3-2', '5-4-1'];
 
     return (
-      <div className="space-y-6">
+      <div className="ftpl-team-page space-y-6">
         {/* Top Control Bar */}
         <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
@@ -1852,14 +1852,14 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div className="ftpl-team-layout grid grid-cols-1 xl:grid-cols-12 gap-6">
           {/* Pitch / List Area */}
           <div className="xl:col-span-8">
             {teamViewMode === 'pitch' ? (
               <div className="space-y-4">
                 {/* Realistic Football Pitch */}
                 <div
-                  className="relative rounded-2xl overflow-hidden shadow-xl border-4 border-emerald-900/40 py-6 px-2 sm:px-6"
+                  className="ftpl-football-pitch relative rounded-2xl overflow-hidden shadow-xl border-4 border-emerald-900/40 py-6 px-2 sm:px-6"
                   style={{
                     background:
                       'repeating-linear-gradient(180deg, #16803c 0px, #16803c 48px, #198c43 48px, #198c43 96px)',
