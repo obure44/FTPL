@@ -856,6 +856,14 @@ export default function App() {
     saveCaptaincySelection(localStorage, profile.username, { captainPlayerId, viceCaptainPlayerId });
   }, [profile.username, captainPlayerId, viceCaptainPlayerId]);
 
+  // Persist synchronously from the user action as well as the state effect.
+  // This ensures a reload immediately after a selection cannot lose the change.
+  const updateCaptaincySelection = (selection: { captainPlayerId: number; viceCaptainPlayerId: number }) => {
+    saveCaptaincySelection(localStorage, profile.username, selection);
+    setCaptainPlayerId(selection.captainPlayerId);
+    setViceCaptainPlayerId(selection.viceCaptainPlayerId);
+  };
+
   // Live Deadline Countdown State (official FPL deadline)
   const [countdown, setCountdown] = useState({ days: 2, hours: 18, mins: 42, secs: 15 });
 
@@ -1998,8 +2006,10 @@ export default function App() {
                     value={captainPlayerId}
                     onChange={(e) => {
                       const val = Number(e.target.value);
-                      if (val === viceCaptainPlayerId) setViceCaptainPlayerId(captainPlayerId);
-                      setCaptainPlayerId(val);
+                      updateCaptaincySelection({
+                        captainPlayerId: val,
+                        viceCaptainPlayerId: val === viceCaptainPlayerId ? captainPlayerId : viceCaptainPlayerId,
+                      });
                     }}
                     className="w-full bg-white border border-purple-200 rounded-lg px-3 py-2 text-sm font-bold text-[#240028]"
                   >
@@ -2019,8 +2029,10 @@ export default function App() {
                     value={viceCaptainPlayerId}
                     onChange={(e) => {
                       const val = Number(e.target.value);
-                      if (val === captainPlayerId) setCaptainPlayerId(viceCaptainPlayerId);
-                      setViceCaptainPlayerId(val);
+                      updateCaptaincySelection({
+                        captainPlayerId: val === captainPlayerId ? viceCaptainPlayerId : captainPlayerId,
+                        viceCaptainPlayerId: val,
+                      });
                     }}
                     className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-[#240028]"
                   >
@@ -3712,8 +3724,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => {
-                            if (viceCaptainPlayerId === p.id) setViceCaptainPlayerId(captainPlayerId);
-                            setCaptainPlayerId(p.id);
+                            updateCaptaincySelection({
+                              captainPlayerId: p.id,
+                              viceCaptainPlayerId: viceCaptainPlayerId === p.id ? captainPlayerId : viceCaptainPlayerId,
+                            });
                             setInspectedPlayerId(null);
                             addToast(`${p.webName} named Pitch Captain (C)`, 'success');
                           }}
@@ -3724,8 +3738,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => {
-                            if (captainPlayerId === p.id) setCaptainPlayerId(viceCaptainPlayerId);
-                            setViceCaptainPlayerId(p.id);
+                            updateCaptaincySelection({
+                              captainPlayerId: captainPlayerId === p.id ? viceCaptainPlayerId : captainPlayerId,
+                              viceCaptainPlayerId: p.id,
+                            });
                             setInspectedPlayerId(null);
                             addToast(`${p.webName} named Vice-Captain (VC)`, 'info');
                           }}
