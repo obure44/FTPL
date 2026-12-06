@@ -77,7 +77,6 @@ export interface FplDemoPlayer {
   webName: string;
   club: string;
   position: 'GKP' | 'DEF' | 'MID' | 'FWD';
-  [key: string]: unknown;
 }
 
 export interface FplMappedPlayer extends FplDemoPlayer {
