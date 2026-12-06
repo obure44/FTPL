@@ -85,6 +85,7 @@ export interface FplMappedPlayer extends FplDemoPlayer {
   price: number;
   totalPoints: number;
   gwPoints: number;
+  gwMinutes: number;
   form: number[];
   formAvg: number;
   goals: number;
@@ -215,6 +216,7 @@ export function mapFplPlayers(
       price: safeNumber(player.now_cost) / 10,
       totalPoints: safeNumber(player.total_points),
       gwPoints: safeNumber(liveStats.total_points ?? player.event_points),
+      gwMinutes: safeNumber(liveStats.minutes),
       form: [form],
       formAvg: form,
       goals: safeNumber(player.goals_scored),
