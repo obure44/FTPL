@@ -41,3 +41,54 @@ button, input, select, textarea { font: inherit; }
 .ftpl-football-pitch { min-height: 590px; border-width: 5px !important; border-color: #14532d !important; border-radius: 7px !important; box-shadow: 0 3px 12px #123b2530 !important; }
 @media (max-width: 1279px) { .ftpl-football-pitch { min-height: 540px; } }
 @media (max-width: 640px) { .ftpl-football-pitch { min-height: 470px; padding-left: 4px !important; padding-right: 4px !important; } }
+
+
+/* FPL-style page system: compact navigation, restrained cards and clear gameweek hierarchy. */
+:root { color-scheme: light; }
+html, body, #root { min-height: 100%; }
+.ftpl-shell { background: #f4f4f4 !important; }
+.ftpl-utility-strip { min-height: 25px !important; height: 25px; background: #240028 !important; font-size: 9px !important; }
+.ftpl-header { background: #37003c !important; box-shadow: 0 2px 5px rgba(25,0,29,.18) !important; }
+.ftpl-header-inner { max-width: 1280px !important; }
+.ftpl-brand-row { min-height: 60px !important; height: 60px !important; }
+.ftpl-nav { gap: 2px !important; }
+.ftpl-nav-btn { height: 60px !important; padding: 0 11px !important; border-radius: 0 !important; border-bottom: 3px solid transparent !important; font-size: 12px !important; letter-spacing: .01em; }
+.ftpl-nav-btn svg { display: none; }
+.ftpl-nav-btn:hover { background: rgba(255,255,255,.08) !important; }
+.ftpl-nav-btn[class*="bg-[#00FF87]"] { background: rgba(255,255,255,.1) !important; border-bottom-color: #00ff87 !important; color: #fff !important; box-shadow: none !important; }
+.ftpl-main { max-width: 1240px !important; padding-top: 22px !important; }
+.ftpl-main h1 { font-size: clamp(21px, 2.2vw, 28px); }
+.ftpl-page-heading { border-radius: 5px !important; box-shadow: none !important; padding: 17px 20px !important; }
+.ftpl-main .bg-white { border-radius: 5px; }
+.ftpl-main .rounded-2xl { border-radius: 5px !important; }
+.ftpl-main .rounded-xl { border-radius: 4px !important; }
+.ftpl-main .shadow-xl, .ftpl-main .shadow-lg { box-shadow: 0 2px 7px rgba(31,18,36,.12) !important; }
+.ftpl-main table thead th { background: #37003c; color: white; font-size: 10px; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+.ftpl-main table tbody tr:hover { background-color: #f7f1f8; }
+.ftpl-team-page { gap: 18px !important; }
+.ftpl-team-page > .bg-gradient-to-r:first-child { background: #37003c !important; border-radius: 5px !important; box-shadow: none !important; }
+.ftpl-football-pitch { min-height: 600px !important; border: 0 !important; border-radius: 4px !important; padding: 26px 14px !important; background: repeating-linear-gradient(180deg,#16803c 0,#16803c 58px,#198943 58px,#198943 116px) !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 2px 8px rgba(0,0,0,.14) !important; }
+.ftpl-football-pitch > svg { opacity: .42 !important; }
+.ftpl-football-pitch .group { filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+.ftpl-football-pitch .group > div:last-child { border-radius: 2px !important; }
+.ftpl-team-layout { gap: 18px !important; }
+.ftpl-transfers-page, .ftpl-points-page, .ftpl-leagues-page { gap: 18px !important; }
+.ftpl-transfers-page .grid, .ftpl-points-page .grid, .ftpl-leagues-page .grid { gap: 14px !important; }
+.ftpl-dashboard { gap: 18px !important; }
+.ftpl-dashboard > :first-child { border-radius: 5px !important; box-shadow: none !important; padding: 22px !important; }
+.ftpl-dashboard > :first-child .grid > div { border-radius: 4px !important; }
+.ftpl-dashboard h2 { font-size: 16px !important; }
+.ftpl-dashboard .grid > .bg-white, .ftpl-dashboard .bg-white { border-radius: 5px !important; }
+.ftpl-main button { border-radius: 4px; }
+@media (max-width: 1023px) {
+  .ftpl-brand-row { height: 58px !important; }
+  .ftpl-nav-btn { height: 48px !important; }
+  .ftpl-football-pitch { min-height: 530px !important; }
+}
+@media (max-width: 640px) {
+  .ftpl-utility-strip { display: none !important; }
+  .ftpl-main { padding: 14px 10px 28px !important; }
+  .ftpl-football-pitch { min-height: 470px !important; padding: 20px 3px !important; }
+  .ftpl-page-heading { padding: 14px !important; }
+  .ftpl-dashboard > :first-child { padding: 16px !important; }
+}
