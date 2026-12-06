@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { fetchFplData, mapFplPlayers, type FplPayload } from './fpl';
+import { fetchFplData, mapFplPlayers, buildPremierLeagueStandings, type FplPayload, type FplStanding } from './fpl';
 import {
   Home,
   Users,
@@ -228,29 +228,6 @@ const CLUBS: Record<string, Club> = {
   SUN: { code: 'SUN', name: 'Sunderland', shortName: 'SUN', primary: '#DC2626', secondary: '#FFFFFF', pattern: 'stripes', gkColor: '#0D9488' },
   CRY: { code: 'CRY', name: 'Crystal Palace', shortName: 'CRY', primary: '#1B458F', secondary: '#C4122E', pattern: 'stripes', gkColor: '#14B8A6' },
 };
-
-const PL_STANDINGS_26_27 = [
-  { pos: 1, club: 'ARS', gp: 13, w: 9, d: 3, l: 1, gf: 20, ga: 10, gd: 10, pts: 30 },
-  { pos: 2, club: 'MCI', gp: 13, w: 8, d: 2, l: 3, gf: 26, ga: 16, gd: 10, pts: 26 },
-  { pos: 3, club: 'LIV', gp: 14, w: 7, d: 4, l: 3, gf: 21, ga: 15, gd: 6, pts: 25 },
-  { pos: 4, club: 'BHA', gp: 14, w: 7, d: 3, l: 4, gf: 26, ga: 10, gd: 16, pts: 24 },
-  { pos: 5, club: 'LEE', gp: 14, w: 6, d: 5, l: 3, gf: 19, ga: 12, gd: 7, pts: 23 },
-  { pos: 6, club: 'CHE', gp: 14, w: 7, d: 1, l: 6, gf: 27, ga: 24, gd: 3, pts: 22 },
-  { pos: 7, club: 'BOU', gp: 14, w: 6, d: 4, l: 4, gf: 20, ga: 17, gd: 3, pts: 22 },
-  { pos: 8, club: 'BRE', gp: 13, w: 5, d: 6, l: 2, gf: 25, ga: 12, gd: 13, pts: 21 },
-  { pos: 9, club: 'HUL', gp: 14, w: 5, d: 6, l: 3, gf: 19, ga: 14, gd: 5, pts: 21 },
-  { pos: 10, club: 'TOT', gp: 13, w: 5, d: 4, l: 4, gf: 15, ga: 12, gd: 3, pts: 19 },
-  { pos: 11, club: 'NEW', gp: 13, w: 5, d: 4, l: 4, gf: 18, ga: 19, gd: -1, pts: 19 },
-  { pos: 12, club: 'AVL', gp: 14, w: 4, d: 7, l: 3, gf: 21, ga: 23, gd: -2, pts: 19 },
-  { pos: 13, club: 'EVE', gp: 13, w: 4, d: 5, l: 4, gf: 14, ga: 17, gd: -3, pts: 17 },
-  { pos: 14, club: 'COV', gp: 14, w: 5, d: 0, l: 9, gf: 16, ga: 27, gd: -11, pts: 15 },
-  { pos: 15, club: 'NFO', gp: 14, w: 3, d: 5, l: 6, gf: 13, ga: 18, gd: -5, pts: 14 },
-  { pos: 16, club: 'FUL', gp: 13, w: 2, d: 6, l: 5, gf: 13, ga: 16, gd: -3, pts: 12 },
-  { pos: 17, club: 'IPS', gp: 14, w: 3, d: 3, l: 8, gf: 18, ga: 28, gd: -10, pts: 12 },
-  { pos: 18, club: 'MUN', gp: 14, w: 2, d: 5, l: 7, gf: 18, ga: 30, gd: -12, pts: 11 },
-  { pos: 19, club: 'SUN', gp: 13, w: 2, d: 3, l: 8, gf: 9, ga: 21, gd: -12, pts: 9 },
-  { pos: 20, club: 'CRY', gp: 14, w: 2, d: 2, l: 10, gf: 18, ga: 35, gd: -17, pts: 8 },
-];
 
 const PLAYERS: Player[] = [
   // GKP
@@ -673,10 +650,13 @@ export default function App() {
   const [inspectedPlayerId, setInspectedPlayerId] = useState<number | null>(null);
   const [livePlayers, setLivePlayers] = useState<Player[]>(() => {
     try {
-      const saved = localStorage.getItem('ftpl_fpl_players_v1');
+      const saved = localStorage.getItem('ftpl_fpl_players_v2');
       return saved ? JSON.parse(saved) as Player[] : PLAYERS;
     } catch { return PLAYERS; }
   });
+  const [liveStandings, setLiveStandings] = useState<FplStanding[]>([]);
+  const [nextDeadline, setNextDeadline] = useState<string | null>(null);
+  const [deadlineGameweek, setDeadlineGameweek] = useState<number | null>(null);
   const [fplStatus, setFplStatus] = useState<'loading' | 'live' | 'stale' | 'error'>('loading');
   const [fplUpdatedAt, setFplUpdatedAt] = useState<string | null>(null);
   const [currentFplGameweek, setCurrentFplGameweek] = useState<number | null>(null);
@@ -687,17 +667,24 @@ export default function App() {
       try {
         const payload: FplPayload = await fetchFplData();
         if (!active) return;
-        const mapped = mapFplPlayers(payload);
+        const mapped = mapFplPlayers(payload, PLAYERS);
         if (mapped.length) {
           setLivePlayers(mapped as Player[]);
-          try { localStorage.setItem('ftpl_fpl_players_v1', JSON.stringify(mapped)); } catch {}
+          try { localStorage.setItem('ftpl_fpl_players_v2', JSON.stringify(mapped)); } catch {}
         }
         setCurrentFplGameweek(payload.currentGameweek?.id ?? null);
-        if (payload.currentGameweek?.id) setSelectedFixtureGw(payload.currentGameweek.id);
-        const nextDeadline = payload.gameweeks.find((event: any) => event.is_next)?.deadline_time
-          || payload.currentGameweek?.deadline_time;
-        if (nextDeadline) {
-          const remaining = Math.max(0, new Date(nextDeadline).getTime() - Date.now());
+        setLiveStandings(buildPremierLeagueStandings(payload));
+        if (payload.currentGameweek?.id) {
+          setSelectedFixtureGw((previous) => previous || payload.currentGameweek!.id);
+          setPointsGwSelector((previous) => previous || payload.currentGameweek!.id);
+        }
+        const deadlineEvent = payload.gameweeks.find((event: any) => event.is_next)
+          || payload.currentGameweek;
+        const deadlineTime = deadlineEvent?.deadline_time || null;
+        setNextDeadline(deadlineTime);
+        setDeadlineGameweek(deadlineEvent?.id ?? null);
+        if (deadlineTime) {
+          const remaining = Math.max(0, new Date(deadlineTime).getTime() - Date.now());
           const totalSeconds = Math.floor(remaining / 1000);
           setCountdown({
             days: Math.floor(totalSeconds / 86400),
@@ -730,7 +717,7 @@ export default function App() {
         if (!active) return;
         setFplStatus((previous) => previous === 'live' || previous === 'stale' ? 'stale' : 'error');
         try {
-          const saved = localStorage.getItem('ftpl_fpl_players_v1');
+          const saved = localStorage.getItem('ftpl_fpl_players_v2');
           if (saved) setLivePlayers(JSON.parse(saved) as Player[]);
         } catch {}
       }
@@ -807,12 +794,12 @@ export default function App() {
   const [joinLeagueCode, setJoinLeagueCode] = useState<string>('');
 
   // Fixtures & Points & Stats State
-  const [selectedFixtureGw, setSelectedFixtureGw] = useState<number>(15);
-  const [expandedMatchId, setExpandedMatchId] = useState<string | null>('gw15-1');
+  const [selectedFixtureGw, setSelectedFixtureGw] = useState<number>(0);
+  const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
   const [statsPosFilter, setStatsPosFilter] = useState<Position | 'ALL'>('ALL');
   const [statsClubFilter, setStatsClubFilter] = useState<string>('ALL');
   const [statsSort, setStatsSort] = useState<'totalPoints' | 'formAvg' | 'goals' | 'assists' | 'ictIndex' | 'price'>('totalPoints');
-  const [pointsGwSelector, setPointsGwSelector] = useState<number>(15);
+  const [pointsGwSelector, setPointsGwSelector] = useState<number>(0);
 
   // Profile State (with Season Cooldown)
   const [profile, setProfile] = useState<UserProfile>(() => {
@@ -852,6 +839,42 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
+  // Migrate legacy FPL IDs used by the earlier live-data build to stable FTPL IDs.
+  // Demo IDs (1–42) are intentionally preserved because existing squads/groups use them.
+  useEffect(() => {
+    if (fplStatus !== 'live' && fplStatus !== 'stale') return;
+    try {
+      const legacyRaw = localStorage.getItem('ftpl_fpl_players_v1');
+      if (!legacyRaw) return;
+      const legacyPlayers = JSON.parse(legacyRaw) as Array<{ id: number }>;
+      const stableIdByFplId = new Map(livePlayers.filter((player) => player.fplId).map((player) => [player.fplId as number, player.id]));
+      const idMap = new Map<number, number>();
+      legacyPlayers.forEach((player) => {
+        if (player.id > 42) {
+          const stableId = stableIdByFplId.get(player.id);
+          if (stableId !== undefined && stableId !== player.id) idMap.set(player.id, stableId);
+        }
+      });
+      if (!idMap.size) return;
+      const remap = (id: number) => idMap.get(id) ?? id;
+      setStarters((previous) => previous.map(remap));
+      setBench((previous) => previous.map(remap));
+      setGroups((previous) => previous.map((group) => ({ ...group, memberIds: group.memberIds.map(remap) })));
+      setCaptainPlayerId((previous) => remap(previous));
+      setViceCaptainPlayerId((previous) => remap(previous));
+      setSubSourceId((previous) => previous === null ? null : remap(previous));
+      setTransferOutId((previous) => previous === null ? null : remap(previous));
+      setSelectedForNewGroup((previous) => previous.map(remap));
+      setInspectedPlayerId((previous) => previous === null ? null : remap(previous));
+      setTransferHistory((previous) => previous.map((record) => ({
+        ...record, outPlayerId: remap(record.outPlayerId), inPlayerId: remap(record.inPlayerId),
+      })));
+      localStorage.removeItem('ftpl_fpl_players_v1');
+    } catch {
+      // Leave the user's existing state untouched if an old cache cannot be read.
+    }
+  }, [fplStatus, livePlayers]);
+
   // Sync to localStorage
   useEffect(() => {
     try {
@@ -859,8 +882,9 @@ export default function App() {
       localStorage.setItem('ftpl_bench_v1', JSON.stringify(bench));
       localStorage.setItem('ftpl_groups_v1', JSON.stringify(groups));
       localStorage.setItem('ftpl_profile_v1', JSON.stringify(profile));
+      localStorage.setItem('ftpl_fpl_players_v2', JSON.stringify(livePlayers));
     } catch {}
-  }, [starters, bench, groups, profile]);
+  }, [starters, bench, groups, profile, livePlayers]);
 
   const addToast = (text: string, type: 'success' | 'error' | 'info' = 'success') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -1390,7 +1414,7 @@ export default function App() {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-[#00FF87] text-[#240028]">
-                  Gameweek 15 Live
+                  Gameweek {currentFplGameweek ?? '—'} {fplStatus === 'live' ? 'Live' : 'Data'}
                 </span>
                 <span className="text-xs font-semibold text-purple-200 flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5 text-[#04F5FF]" /> 5 Active Groups Confirmed
@@ -1407,9 +1431,9 @@ export default function App() {
           <div className="bg-[#1A001D]/80 backdrop-blur-md border border-purple-400/25 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#04F5FF] flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" /> GW16 Deadline
+                <Clock className="w-3.5 h-3.5" /> GW{deadlineGameweek ?? currentFplGameweek ?? '—'} Deadline
               </p>
-              <p className="text-xs text-purple-200 mt-0.5">Sat 12 Dec • 13:30 EAT</p>
+              <p className="text-xs text-purple-200 mt-0.5">{nextDeadline ? new Date(nextDeadline).toLocaleString() : 'Awaiting official deadline'}</p>
             </div>
             <div className="flex items-center gap-2">
               {[
@@ -1445,7 +1469,7 @@ export default function App() {
             <p className="text-[11px] text-[#00FF87] font-semibold mt-0.5">+6,630 this GW</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">GW15 Points</p>
+            <p className="text-[11px] font-semibold text-purple-200 uppercase">GW{currentFplGameweek ?? '—'} Points</p>
             <p className="text-2xl font-black text-[#00FF87] mt-0.5 tabular-nums">{totalGroupGwPoints}</p>
             <p className="text-[11px] text-purple-200 mt-0.5">Raw: {rawSquadGwPoints} pts</p>
           </div>
@@ -1602,7 +1626,7 @@ export default function App() {
         {/* Latest Points Top Performers */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-black text-[#240028]">Latest Points — GW15 Starters</h2>
+            <h2 className="text-lg font-black text-[#240028]">Latest Points — GW{currentFplGameweek ?? '—'} Starters</h2>
             <button
               type="button"
               onClick={() => setActiveTab('points')}
@@ -1701,7 +1725,7 @@ export default function App() {
         <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black">Pick Team — Gameweek 16</h1>
+              <h1 className="text-xl sm:text-2xl font-black">Pick Team — Gameweek {currentFplGameweek ?? '—'}</h1>
               <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#00FF87] text-[#240028]">
                 {formation}
               </span>
@@ -2485,7 +2509,7 @@ export default function App() {
                 <option value="totalPoints">Sort: Total Pts</option>
                 <option value="formAvg">Sort: Form</option>
                 <option value="price">Sort: Price</option>
-                <option value="gwPoints">Sort: GW15 Pts</option>
+                <option value="gwPoints">Sort: GW{currentFplGameweek ?? '—'} Pts</option>
                 <option value="ownership">Sort: Selected %</option>
               </select>
             </div>
@@ -2617,7 +2641,7 @@ export default function App() {
                   gwStatusMode === 'active' ? 'bg-[#00FF87] text-[#240028]' : 'text-purple-200 hover:text-white'
                 }`}
               >
-                Active GW15 (Live)
+                Active GW{currentFplGameweek ?? '—'} (Live)
               </button>
               <button
                 type="button"
@@ -2626,7 +2650,7 @@ export default function App() {
                   gwStatusMode === 'completed' ? 'bg-[#04F5FF] text-[#240028]' : 'text-purple-200 hover:text-white'
                 }`}
               >
-                Post-GW14 (Completed)
+                Post-GW{Math.max(0, (currentFplGameweek ?? 1) - 1)} (Completed)
               </button>
             </div>
 
@@ -2667,7 +2691,7 @@ export default function App() {
             <div>
               <h2 className="text-lg font-black text-[#240028]">{activeLeague.name}</h2>
               <p className="text-xs text-slate-500">
-                Showing {gwStatusMode === 'active' ? 'Live GW15 Points (Active Gameweek)' : 'Completed GW14 Points (Between Gameweeks)'}
+                Showing {gwStatusMode === 'active' ? `Live GW${currentFplGameweek ?? '—'} Points (Active Gameweek)` : `Completed GW${Math.max(0, (currentFplGameweek ?? 1) - 1)} Points (Between Gameweeks)`}
                 {activeLeague.code ? ` • Invite Code: ${activeLeague.code}` : ''}
               </p>
             </div>
@@ -2680,7 +2704,7 @@ export default function App() {
                   <th className="py-3 px-4">Team & Manager</th>
                   <th className="py-3 px-4">Cap Group</th>
                   <th className="py-3 px-4 text-right">
-                    {gwStatusMode === 'active' ? 'GW15 (Live)' : 'GW14 (Final)'}
+                    {gwStatusMode === 'active' ? `GW${currentFplGameweek ?? '—'} (Live)` : `GW${Math.max(0, (currentFplGameweek ?? 1) - 1)} (Final)`}
                   </th>
                   <th className="py-3 px-4 text-right">Total Pts</th>
                 </tr>
@@ -2754,7 +2778,7 @@ export default function App() {
             <p className="text-xs text-purple-200 mt-0.5">Match scores, live updates, and Fixture Difficulty Ratings (FDR 1–5)</p>
           </div>
           <div className="flex items-center gap-2 bg-[#1A001D] p-1.5 rounded-xl border border-purple-400/20">
-            {Array.from({ length: 3 }, (_, index) => Math.max(1, (currentFplGameweek || 15) - 1 + index)).map((gw) => (
+            {Array.from({ length: 3 }, (_, index) => Math.max(1, (currentFplGameweek || 1) - 1 + index)).map((gw) => (
               <button
                 type="button"
                 key={gw}
@@ -2763,7 +2787,7 @@ export default function App() {
                   selectedFixtureGw === gw ? 'bg-[#00FF87] text-[#240028]' : 'text-purple-200 hover:text-white'
                 }`}
               >
-                GW {gw} {gw === 15 ? '• Live' : gw < 15 ? '• FT' : ''}
+                GW {gw} {gw === currentFplGameweek ? '• Live' : gw < (currentFplGameweek || 1) ? '• FT' : ''}
               </button>
             ))}
           </div>
@@ -2975,15 +2999,15 @@ export default function App() {
           </div>
         </div>
 
-        {/* Live 2026/27 Premier League Standings (Synced Dec 5-6, 2026) */}
+        {/* Live Premier League table calculated from official completed FPL fixtures */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-black text-[#240028]">2026/27 Premier League Standings</h2>
-              <p className="text-xs text-slate-500">Live Matchweek 14 table • Updated December 6, 2026</p>
+              <h2 className="text-base font-black text-[#240028]">Premier League Standings</h2>
+              <p className="text-xs text-slate-500">Calculated from completed official FPL fixtures • refreshed every 5 minutes</p>
             </div>
             <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-[#00FF87] text-[#240028]">
-              Synced Real-World Data
+              {liveStandings.length ? 'Live fixture table' : 'Waiting for fixture data'}
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -3003,7 +3027,7 @@ export default function App() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {PL_STANDINGS_26_27.map((row) => (
+                {liveStandings.map((row) => (
                   <tr key={row.club} className={row.pos <= 4 ? 'bg-emerald-50/40' : row.pos >= 18 ? 'bg-red-50/40' : 'hover:bg-slate-50'}>
                     <td className="py-2 px-3 font-black text-[#240028]">{row.pos}</td>
                     <td className="py-2 px-3 font-bold text-[#240028] flex items-center gap-2">
@@ -3020,9 +3044,15 @@ export default function App() {
                     <td className="py-2 px-3 text-right font-black text-[#37003C]">{row.pts}</td>
                   </tr>
                 ))}
+                {!liveStandings.length && (
+                  <tr><td colSpan={10} className="py-6 text-center text-slate-500">Official fixture data has not loaded yet.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
+          <p className="px-4 py-2 text-[10px] text-slate-500 border-t border-slate-100">
+            Note: this table is calculated from completed FPL fixtures. Any official points deductions not represented in the FPL fixture feed are not included.
+          </p>
         </div>
       </div>
     );
@@ -3515,7 +3545,7 @@ export default function App() {
       <footer className="bg-[#1A001D] text-purple-200/70 py-5 px-4 text-xs border-t border-white/10">
         <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <span className="font-bold text-white">FTPL — Fantasy Team Premier League</span>
-          <span>Original Group-Based Fantasy Football Platform • Sample 2026/27 Season Data</span>
+          <span>Original Group-Based Fantasy Football Platform • Live official FPL player and fixture data</span>
         </div>
       </footer>
 
@@ -3550,7 +3580,7 @@ export default function App() {
                   <div className="p-5 space-y-4">
                     <div className="grid grid-cols-4 gap-2 text-center">
                       <div className="p-2 rounded-xl bg-slate-50">
-                        <div className="text-[10px] font-bold text-slate-500">GW15</div>
+                        <div className="text-[10px] font-bold text-slate-500">GW{currentFplGameweek ?? '—'}</div>
                         <div className="text-base font-black text-[#37003C]">{p.gwPoints}</div>
                       </div>
                       <div className="p-2 rounded-xl bg-slate-50">
