@@ -3538,9 +3538,9 @@ export default function App() {
   // ============================================================================
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-slate-900 font-sans flex flex-col">
+    <div className="ftpl-shell min-h-screen bg-[#F4F5F7] text-slate-900 font-sans flex flex-col">
       {/* Top Club Strip (Subtle Official FPL Aesthetic) */}
-      <div className="bg-[#1A001D] text-purple-200/80 text-[10px] py-1.5 px-4 hidden md:flex items-center justify-between border-b border-white/10">
+      <div className="ftpl-utility-strip bg-[#1A001D] text-purple-200/80 text-[10px] py-1.5 px-4 hidden md:flex items-center justify-between border-b border-white/10">
         <span className="font-bold tracking-wider uppercase">
           FTPL Official Gaming Platform • Live FPL player and fixture feed • Updated {fplUpdatedAt ? new Date(fplUpdatedAt).toLocaleString() : 'when connected'}
         </span>
@@ -3554,15 +3554,15 @@ export default function App() {
       </div>
 
       {/* Main Sticky Purple Header & Navigation */}
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#240028] via-[#37003C] to-[#240028] text-white shadow-lg border-b border-purple-500/25">
-        <div className="max-w-[1380px] mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
+      <header className="ftpl-header sticky top-0 z-40 bg-gradient-to-r from-[#240028] via-[#37003C] to-[#240028] text-white shadow-lg border-b border-purple-500/25">
+        <div className="ftpl-header-inner max-w-[1380px] mx-auto px-4">
+          <div className="ftpl-brand-row flex items-center justify-between h-16">
             <div onClick={() => setActiveTab('home')} className="cursor-pointer">
               <FTPLLogo />
             </div>
 
             {/* Desktop 10-Section Nav */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="ftpl-nav hidden lg:flex items-center gap-1">
               {navItems.map((item) => {
                 const active = activeTab === item.id;
                 return (
@@ -3570,7 +3570,7 @@ export default function App() {
                     type="button"
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`relative px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    className={`ftpl-nav-btn relative px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                       active
                         ? 'bg-[#00FF87] text-[#240028] shadow-md shadow-[#00FF87]/20'
                         : 'text-purple-100 hover:bg-white/10 hover:text-white'
@@ -3636,7 +3636,7 @@ export default function App() {
       {fplStatus === 'live' && <div className="max-w-[1380px] mx-auto px-4 pt-2 text-[10px] text-slate-500 text-right">
         Official FPL data • {currentFplGameweek ? `GW${currentFplGameweek}` : 'Gameweek pending'} • Updated {fplUpdatedAt ? new Date(fplUpdatedAt).toLocaleTimeString() : 'just now'}
       </div>}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 py-6">
+      <main className="ftpl-main flex-1 max-w-[1380px] w-full mx-auto px-4 py-6">
         {activeTab === 'home' && renderHome()}
         {activeTab === 'my-team' && renderMyTeam()}
         {activeTab === 'transfers' && renderTransfers()}
