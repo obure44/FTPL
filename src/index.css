@@ -1,3 +1,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+
+/* FTPL matchday interface: clean, editorial football dashboard hierarchy. */
+:root { font-family: Arial, Helvetica, sans-serif; color: #24212a; background: #f2f3f5; }
+html, body { margin: 0; min-width: 320px; background: #f2f3f5; }
+button, input, select, textarea { font: inherit; }
+.ftpl-shell { background: #f2f3f5 !important; }
+.ftpl-utility-strip { min-height: 28px; padding-left: max(20px, calc((100vw - 1240px)/2)); padding-right: max(20px, calc((100vw - 1240px)/2)); background: #24102b !important; letter-spacing: .035em; }
+.ftpl-header { background: #37003c !important; border: 0 !important; box-shadow: 0 2px 9px #19001d2b !important; }
+.ftpl-header-inner { max-width: 1240px !important; padding-left: 20px !important; padding-right: 20px !important; }
+.ftpl-brand-row { height: 68px !important; }
+.ftpl-nav { gap: 0 !important; align-self: stretch; margin-left: auto; }
+.ftpl-nav-btn { height: 68px; padding: 0 13px !important; border-radius: 0 !important; color: #fff !important; font-size: 12px !important; font-weight: 700 !important; border-bottom: 4px solid transparent; transition: background .15s ease, border-color .15s ease; }
+.ftpl-nav-btn:hover { background: #ffffff12 !important; }
+.ftpl-nav-btn[class*="bg-[#00FF87]"] { color: #fff !important; background: #ffffff12 !important; border-bottom-color: #00ff87 !important; }
+.ftpl-main { max-width: 1240px !important; padding: 24px 20px 52px !important; }
+.ftpl-main h1 { letter-spacing: -.025em; }
+.ftpl-main .rounded-2xl { border-radius: 8px !important; }
+.ftpl-main .shadow-sm { box-shadow: 0 1px 3px #1b10200d, 0 1px 2px #1b10200a !important; }
+.ftpl-main .border-slate-200, .ftpl-main .border-slate-200\/80 { border-color: #e1e3e8 !important; }
+.ftpl-main .bg-white { background: #fff !important; }
+.ftpl-main table th { font-size: 10px; letter-spacing: .07em; }
+.ftpl-main table td { vertical-align: middle; }
+.ftpl-main button { transition: filter .15s ease, transform .15s ease; }
+.ftpl-main button:active { transform: translateY(1px); }
+@media (max-width: 1023px) { .ftpl-brand-row { height: 60px !important; } .ftpl-main { padding: 18px 14px 40px !important; } }
+@media (max-width: 640px) { .ftpl-main { padding: 14px 10px 32px !important; } .ftpl-main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 14px; } .ftpl-main .p-6 { padding: 16px; } }
