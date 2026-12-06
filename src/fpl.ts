@@ -120,7 +120,6 @@ export async function fetchFplData(): Promise<FplPayload> {
 }
 
 export function buildPremierLeagueStandings(payload: FplPayload): FplStanding[] {
-  const teamById = new Map(payload.teams.map((team) => [team.id, team.short_name]));
   const table = new Map<number, FplStanding>();
 
   payload.teams.forEach((team) => {
