@@ -28,3 +28,16 @@ button, input, select, textarea { font: inherit; }
 .ftpl-main button:active { transform: translateY(1px); }
 @media (max-width: 1023px) { .ftpl-brand-row { height: 60px !important; } .ftpl-main { padding: 18px 14px 40px !important; } }
 @media (max-width: 640px) { .ftpl-main { padding: 14px 10px 32px !important; } .ftpl-main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 14px; } .ftpl-main .p-6 { padding: 16px; } }
+
+/* Dashboard and squad-page composition */
+.ftpl-dashboard > * { min-width: 0; }
+.ftpl-dashboard > :first-child { box-shadow: 0 3px 12px #21002718 !important; }
+.ftpl-dashboard h2 { font-size: 17px !important; line-height: 1.25; }
+.ftpl-dashboard .grid > .bg-white { border: 1px solid #e1e3e8; }
+.ftpl-dashboard .grid > .bg-white, .ftpl-dashboard .bg-white { box-shadow: 0 1px 3px #1b10200d; }
+.ftpl-dashboard [class*="rounded-xl"][class*="border-slate-200"] { border-radius: 6px !important; }
+.ftpl-team-page > :first-child { border-radius: 8px !important; box-shadow: 0 2px 8px #1b10201a !important; }
+.ftpl-team-layout { align-items: start; }
+.ftpl-football-pitch { min-height: 590px; border-width: 5px !important; border-color: #14532d !important; border-radius: 7px !important; box-shadow: 0 3px 12px #123b2530 !important; }
+@media (max-width: 1279px) { .ftpl-football-pitch { min-height: 540px; } }
+@media (max-width: 640px) { .ftpl-football-pitch { min-height: 470px; padding-left: 4px !important; padding-right: 4px !important; } }
