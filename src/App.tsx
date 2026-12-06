@@ -1452,9 +1452,9 @@ export default function App() {
   const renderHome = () => (
     <div className="ftpl-dashboard space-y-6">
       {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#37003C] via-[#28002C] to-[#17001A] text-white p-6 md:p-8 shadow-xl border border-purple-500/20">
-        <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#00FF87]/10 blur-3xl pointer-events-none" />
-        <div className="absolute right-20 -bottom-20 w-64 h-64 rounded-full bg-[#04F5FF]/10 blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200 border-l-4 border-l-[#37003C]">
+        <div className="hidden" />
+        <div className="hidden" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-4">
@@ -1464,24 +1464,24 @@ export default function App() {
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-[#00FF87] text-[#240028]">
                   Gameweek {currentFplGameweek ?? '—'} {fplStatus === 'live' ? 'Live' : 'Data'}
                 </span>
-                <span className="text-xs font-semibold text-purple-200 flex items-center gap-1">
+                <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5 text-[#04F5FF]" /> {groups.length} Active Groups Confirmed
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{profile.teamName}</h1>
-              <p className="text-sm text-purple-200/90">
-                Manager: <span className="font-semibold text-white">{profile.managerName}</span> ({profile.username}) • {profile.region}
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#240028]">{profile.teamName}</h1>
+              <p className="text-sm text-slate-500">
+                Manager: <span className="font-semibold text-[#240028]">{profile.managerName}</span> ({profile.username}) • {profile.region}
               </p>
             </div>
           </div>
 
           {/* Deadline Countdown */}
-          <div className="bg-[#1A001D]/80 backdrop-blur-md border border-purple-400/25 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#04F5FF] flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" /> GW{deadlineGameweek ?? currentFplGameweek ?? '—'} Deadline
               </p>
-              <p className="text-xs text-purple-200 mt-0.5">{nextDeadline ? new Date(nextDeadline).toLocaleString() : 'Awaiting official deadline'}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{nextDeadline ? new Date(nextDeadline).toLocaleString() : 'Awaiting official deadline'}</p>
             </div>
             <div className="flex items-center gap-2">
               {[
@@ -1490,7 +1490,7 @@ export default function App() {
                 { val: countdown.mins, label: 'M' },
                 { val: countdown.secs, label: 'S' },
               ].map((item) => (
-                <div key={item.label} className="bg-[#37003C] border border-purple-400/30 rounded-lg px-2.5 py-1.5 text-center min-w-[44px]">
+                <div key={item.label} className="bg-[#37003C] rounded-lg px-2.5 py-1.5 text-center min-w-[44px]">
                   <div className="text-lg font-black tabular-nums text-[#00FF87] leading-none">
                     {String(item.val).padStart(2, '0')}
                   </div>
@@ -1502,39 +1502,39 @@ export default function App() {
         </div>
 
         {/* Key KPI Strip */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-white/10">
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">Total Points</p>
-            <p className="text-2xl font-black text-white mt-0.5 tabular-nums">{[...starters, ...bench].reduce((sum, id) => sum + (playersMap[id]?.totalPoints ?? 0), 0).toLocaleString()}</p>
-            <p className="text-[11px] text-purple-200 font-semibold mt-0.5">Current squad season points</p>
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5 pt-5 border-t border-slate-200">
+          <div className="bg-white rounded-lg p-3 border border-slate-200">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Total Points</p>
+            <p className="text-2xl font-black text-[#240028] mt-0.5 tabular-nums">{[...starters, ...bench].reduce((sum, id) => sum + (playersMap[id]?.totalPoints ?? 0), 0).toLocaleString()}</p>
+            <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Current squad season points</p>
           </div>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">Active Groups</p>
+          <div className="bg-white rounded-lg p-3 border border-slate-200">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Active Groups</p>
             <div className="flex items-center gap-1.5 mt-0.5">
               <p className="text-2xl font-black text-white tabular-nums">{groups.length}</p>
               <TrendingUp className="w-4 h-4 text-[#00FF87]" />
             </div>
-            <p className="text-[11px] text-purple-200 font-semibold mt-0.5">Your confirmed groups</p>
+            <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Your confirmed groups</p>
           </div>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">GW{currentFplGameweek ?? '—'} Points</p>
+          <div className="bg-white rounded-lg p-3 border border-slate-200">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">GW{currentFplGameweek ?? '—'} Points</p>
             <p className="text-2xl font-black text-[#00FF87] mt-0.5 tabular-nums">{totalGroupGwPoints}</p>
-            <p className="text-[11px] text-purple-200 mt-0.5">Raw: {rawSquadGwPoints} pts</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Raw: {rawSquadGwPoints} pts</p>
           </div>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">Starting XI</p>
+          <div className="bg-white rounded-lg p-3 border border-slate-200">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Starting XI</p>
             <p className="text-2xl font-black text-[#04F5FF] mt-0.5 tabular-nums">{starters.length}</p>
-            <p className="text-[11px] text-purple-200 mt-0.5">Players selected to start</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Players selected to start</p>
           </div>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">Team Value</p>
-            <p className="text-2xl font-black text-white mt-0.5 tabular-nums">£{teamValue.toFixed(1)}m</p>
-            <p className="text-[11px] text-purple-200 font-semibold mt-0.5">Current squad value</p>
+          <div className="bg-white rounded-lg p-3 border border-slate-200">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">Team Value</p>
+            <p className="text-2xl font-black text-[#240028] mt-0.5 tabular-nums">£{teamValue.toFixed(1)}m</p>
+            <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Current squad value</p>
           </div>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-            <p className="text-[11px] font-semibold text-purple-200 uppercase">In The Bank</p>
+          <div className="bg-white rounded-lg p-3 border border-slate-200">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase">In The Bank</p>
             <p className="text-2xl font-black text-amber-300 mt-0.5 tabular-nums">£{budget.toFixed(1)}m</p>
-            <p className="text-[11px] text-purple-200 mt-0.5">{freeTransfers} Free Transfers</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">{freeTransfers} Free Transfers</p>
           </div>
         </div>
       </div>
@@ -1623,7 +1623,7 @@ export default function App() {
               <p className="text-xs text-slate-500">Your FTPL GW Points vs Global Average (demo history)</p>
             </div>
             <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
-              5-GW Avg: 105.0
+              Demo data
             </span>
           </div>
           <div className="relative h-64 w-full mt-2">
@@ -1775,7 +1775,7 @@ export default function App() {
     return (
       <div className="ftpl-team-page space-y-6">
         {/* Top Control Bar */}
-        <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="bg-white text-slate-900 rounded-xl p-5 shadow-sm border border-slate-200 border-l-4 border-l-[#37003C] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black">Pick Team — Gameweek {currentFplGameweek ?? '—'}</h1>
@@ -1783,19 +1783,19 @@ export default function App() {
                 {formation}
               </span>
             </div>
-            <p className="text-xs text-purple-200 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Click any player to substitute with the bench, or hover <Info className="w-3 h-3 inline" /> to set Captain (C) / Vice-Captain (VC).
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Formation Selector */}
-            <div className="flex items-center gap-1.5 bg-white/10 rounded-xl p-1">
-              <span className="text-[11px] font-bold text-purple-200 px-2">Formation:</span>
+            <div className="flex items-center gap-1.5 bg-slate-100 rounded-lg p-1">
+              <span className="text-[11px] font-bold text-slate-500 px-2">Formation:</span>
               <select
                 value={formation}
                 onChange={(e) => handleFormationChange(e.target.value as Formation)}
-                className="bg-[#240028] text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-purple-400/30 outline-none cursor-pointer"
+                className="bg-white text-[#240028] text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 outline-none cursor-pointer"
               >
                 {formations.map((f) => (
                   <option key={f} value={f}>{f}</option>
@@ -1804,12 +1804,12 @@ export default function App() {
             </div>
 
             {/* Pitch / List Toggle */}
-            <div className="flex items-center bg-white/10 rounded-xl p-1">
+            <div className="flex items-center bg-slate-100 rounded-lg p-1">
               <button
                 type="button"
                 onClick={() => setTeamViewMode('pitch')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  teamViewMode === 'pitch' ? 'bg-[#00FF87] text-[#240028]' : 'text-white hover:bg-white/10'
+                  teamViewMode === 'pitch' ? 'bg-[#00FF87] text-[#240028]' : 'text-slate-600 hover:bg-white'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" /> Pitch
@@ -1818,7 +1818,7 @@ export default function App() {
                 type="button"
                 onClick={() => setTeamViewMode('list')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  teamViewMode === 'list' ? 'bg-[#00FF87] text-[#240028]' : 'text-white hover:bg-white/10'
+                  teamViewMode === 'list' ? 'bg-[#00FF87] text-[#240028]' : 'text-slate-600 hover:bg-white'
                 }`}
               >
                 <List className="w-3.5 h-3.5" /> List
@@ -1826,7 +1826,7 @@ export default function App() {
             </div>
 
             {/* Team Total Points Badge */}
-            <div className="bg-[#1A001D] border border-[#00FF87]/40 rounded-xl px-4 py-2 text-right">
+            <div className="bg-[#37003C] rounded-lg px-4 py-2 text-right">
               <div className="text-[10px] font-bold uppercase text-purple-200">Team Total (Grouped)</div>
               <div className="text-lg font-black text-[#00FF87] tabular-nums">{totalGroupGwPoints} pts</div>
             </div>
@@ -1901,12 +1901,12 @@ export default function App() {
                 </div>
 
                 {/* Substitutes Dugout Bench */}
-                <div className="bg-gradient-to-r from-[#240028] to-[#37003C] rounded-2xl p-4 sm:p-5 shadow-md border border-purple-500/20">
+                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-black uppercase tracking-wider text-[#00FF87]">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#240028]">
                       Substitutes Bench (Click to swap)
                     </span>
-                    <span className="text-[11px] text-purple-200 font-medium">
+                    <span className="text-[11px] text-slate-500 font-medium">
                       Bench players still contribute to their FTPL Group raw score
                     </span>
                   </div>
@@ -2460,7 +2460,7 @@ export default function App() {
         <div className="ftpl-page-heading bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black">Transfer Market</h1>
-            <p className="text-xs text-purple-200 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Select a player in your Groups on the left, then pick a valid replacement on the right. Group structure & club rules are preserved automatically.
             </p>
           </div>
@@ -2728,7 +2728,7 @@ export default function App() {
             <h1 className="text-2xl font-black flex items-center gap-2">
               <Trophy className="w-6 h-6 text-[#00FF87]" /> FTPL Leagues & Standings
             </h1>
-            <p className="text-xs text-purple-200 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Compete in Global, Private, and Public leagues. Live GW points update during active gameweeks.
             </p>
           </div>
@@ -2877,7 +2877,7 @@ export default function App() {
         <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black">Fixtures & Results</h1>
-            <p className="text-xs text-purple-200 mt-0.5">Match scores, live updates, and Fixture Difficulty Ratings (FDR 1–5)</p>
+            <p className="text-xs text-slate-500 mt-0.5">Match scores, live updates, and Fixture Difficulty Ratings (FDR 1–5)</p>
           </div>
           <div className="flex items-center gap-2 bg-[#1A001D] p-1.5 rounded-xl border border-purple-400/20">
             {Array.from({ length: 3 }, (_, index) => Math.max(1, (currentFplGameweek || 1) - 1 + index)).map((gw) => (
@@ -2984,7 +2984,7 @@ export default function App() {
       <div className="space-y-6">
         <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg">
           <h1 className="text-2xl font-black">Player Statistics & Analytics</h1>
-          <p className="text-xs text-purple-200 mt-1">ICT Index, Expected Goals (xG), Form trends, and season leaders</p>
+          <p className="text-xs text-slate-500 mt-1">ICT Index, Expected Goals (xG), Form trends, and season leaders</p>
         </div>
 
         {/* Stat leaders derived from the live official FPL player and fixture data */}
@@ -3175,7 +3175,7 @@ export default function App() {
       <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black">Gameweek {pointsGwSelector} Points Breakdown</h1>
-          <p className="text-xs text-purple-200 mt-1">Individual match events + Group Grade & Captaincy multipliers</p>
+          <p className="text-xs text-slate-500 mt-1">Individual match events + Group Grade & Captaincy multipliers</p>
         </div>
         <div className="flex items-center gap-2">
           {[13, 14, 15].map((gw) => (
@@ -3271,7 +3271,7 @@ export default function App() {
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg">
         <h1 className="text-2xl font-black">History, Medals & Hall of Fame</h1>
-        <p className="text-xs text-purple-200 mt-1">Career trajectory and FTPL records • Historical figures shown here are demo records</p>
+        <p className="text-xs text-slate-500 mt-1">Career trajectory and FTPL records • Historical figures shown here are demo records</p>
       </div>
 
       {/* Season Progression Chart */}
@@ -3303,7 +3303,7 @@ export default function App() {
             <div>
               <span className="text-[9px] font-black px-2 py-0.5 rounded bg-white/15 text-[#00FF87]">{m.badge}</span>
               <h3 className="text-sm font-black mt-1">{m.title}</h3>
-              <p className="text-xs text-purple-200 mt-0.5">{m.desc}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{m.desc}</p>
             </div>
           </div>
         ))}
