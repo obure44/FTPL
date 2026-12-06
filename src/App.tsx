@@ -823,7 +823,7 @@ export default function App() {
   });
   const [draftProfile, setDraftProfile] = useState<UserProfile>(profile);
 
-  // Live Deadline Countdown State (GW16 Deadline)
+  // Live Deadline Countdown State (official FPL deadline)
   const [countdown, setCountdown] = useState({ days: 2, hours: 18, mins: 42, secs: 15 });
 
   useEffect(() => {
@@ -1572,7 +1572,7 @@ export default function App() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-lg font-black text-[#240028]">Recent Performance</h2>
-              <p className="text-xs text-slate-500">Your GW Points vs Global Average (GW1–GW15)</p>
+              <p className="text-xs text-slate-500">Your FTPL GW Points vs Global Average (demo history)</p>
             </div>
             <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
               5-GW Avg: 105.0
@@ -1671,7 +1671,7 @@ export default function App() {
         {/* Upcoming Fixtures Preview */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-black text-[#240028]">Upcoming GW{currentFplGameweek || 16} Fixtures</h2>
+            <h2 className="text-lg font-black text-[#240028]">Upcoming GW{currentFplGameweek ?? '—'} Fixtures</h2>
             <button
               type="button"
               onClick={() => setActiveTab('fixtures')}
