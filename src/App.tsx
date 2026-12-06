@@ -1335,12 +1335,12 @@ export default function App() {
   const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: string }[] = [
     { id: 'home', label: 'Home', icon: <Home className="w-4 h-4" /> },
     { id: 'my-team', label: 'My Team', icon: <Shirt className="w-4 h-4" /> },
+    { id: 'points', label: 'Points', icon: <Award className="w-4 h-4" /> },
     { id: 'transfers', label: 'Transfers', icon: <ArrowLeftRight className="w-4 h-4" />, badge: `${freeTransfers}` },
-    { id: 'groups', label: 'Groups', icon: <Layers className="w-4 h-4" />, badge: `${groups.length}` },
     { id: 'leagues', label: 'Leagues', icon: <Trophy className="w-4 h-4" /> },
     { id: 'fixtures', label: 'Fixtures', icon: <Calendar className="w-4 h-4" /> },
     { id: 'statistics', label: 'Statistics', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'points', label: 'Points', icon: <Award className="w-4 h-4" /> },
+    { id: 'groups', label: 'Groups', icon: <Layers className="w-4 h-4" />, badge: `${groups.length}` },
     { id: 'history', label: 'History', icon: <History className="w-4 h-4" /> },
     { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
   ];
@@ -2455,9 +2455,9 @@ export default function App() {
     }).sort((a, b) => b[transferSort] - a[transferSort]);
 
     return (
-      <div className="space-y-6">
+      <div className="ftpl-transfers-page space-y-5">
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="ftpl-page-heading bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black">Transfer Market</h1>
             <p className="text-xs text-purple-200 mt-0.5">
@@ -2722,8 +2722,8 @@ export default function App() {
     const activeLeague = leagues.find((l) => l.id === activeLeagueId) || leagues[0];
 
     return (
-      <div className="space-y-6">
-        <div className="bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="ftpl-leagues-page space-y-5">
+        <div className="ftpl-page-heading bg-gradient-to-r from-[#37003C] to-[#240028] text-white rounded-2xl p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black flex items-center gap-2">
               <Trophy className="w-6 h-6 text-[#00FF87]" /> FTPL Leagues & Standings
