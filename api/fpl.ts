@@ -20,7 +20,8 @@ async function loadFplData() {
   const events = Array.isArray(bootstrap.events) ? bootstrap.events : [];
   const currentEvent = events.find((event: any) => event.is_current)
     || events.find((event: any) => event.is_next)
-    || events[0]
+    || events.filter((event: any) => !event.finished).sort((a: any, b: any) => a.id - b.id)[0]
+    || events[events.length - 1]
     || null;
   const [fixtures, live] = await Promise.all([
     fetchJson(`${FPL}/fixtures/`),
