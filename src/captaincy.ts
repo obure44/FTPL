@@ -45,7 +45,7 @@ const DEFAULT_CAPTAINCY: CaptaincySelection = {
 };
 
 export function getCaptaincyStorageKey(username: string): string {
-  const account = username.trim().toLocaleLowerCase();
+  const account = username.trim().toLowerCase();
   return `ftpl_captaincy_v1:${encodeURIComponent(account)}`;
 }
 
