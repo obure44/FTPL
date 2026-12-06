@@ -95,6 +95,7 @@ interface PlayerFixture {
 
 interface Player {
   id: number;
+  fplId?: number;
   name: string;
   webName: string;
   club: string;
